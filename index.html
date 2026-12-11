@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<link rel="manifest" href="manifest.json">
+<title>PIKOLANDIA | Control</title>
+<style>
+:root{--bg:#101010;--panel:#1c1c1c;--line:#333;--txt:#f5f5f5;--muted:#aaa;--accent:#f5b400}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px system-ui,Arial}
+header{padding:20px 16px;background:#171717;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:25px;letter-spacing:1px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#151515;position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#252525;color:white;border-radius:20px;padding:9px 13px}
+nav button.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+main{padding:14px;max-width:760px;margin:auto}.tab{display:none}.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 13px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px;color:var(--accent)}
+label{display:block;color:#ddd;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #444;background:#111;color:white;font-size:16px}
+button.primary{width:100%;background:var(--accent);color:#111;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;margin-top:12px}
+button.secondary{background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:9px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#242424;border-radius:10px;padding:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:4px}
+.item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #333;padding:9px 0;font-size:14px}.item:last-child{border:0}
+.muted{color:var(--muted);font-size:13px}.danger{color:#ff7777}.success{color:#8fdb9b}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>PIKOLANDIA</h1><p>Fritos y Ahumados · Control del negocio</p></header>
+<nav>
+<button class="active" data-tab="inicio">Inicio</button><button data-tab="ventas">Ventas</button><button data-tab="compras">Compras</button><button data-tab="gastos">Gastos</button><button data-tab="historial">Historial</button><button data-tab="respaldo">Respaldo</button>
+</nav>
+<main>
+<section id="inicio" class="tab active">
+<div class="stats">
+<div class="stat"><small>Ventas registradas</small><strong id="totalVentas">$0</strong></div>
+<div class="stat"><small>Compras registradas</small><strong id="totalCompras">$0</strong></div>
+<div class="stat"><small>Gastos registrados</small><strong id="totalGastos">$0</strong></div>
+<div class="stat"><small>Resultado provisional</small><strong id="resultado">$0</strong></div>
+</div>
+<div class="card" style="margin-top:13px"><h2>Resumen</h2><p class="muted">Los datos se guardan en este celular. No se sincronizan automáticamente con otros dispositivos. Haz copias de seguridad periódicas.</p><div id="resumenDia"></div></div>
+</section>
+
+<section id="ventas" class="tab">
+<div class="card"><h2>Registrar venta</h2>
+<label>Producto vendido</label><select id="producto"></select>
+<div class="row"><div><label>Cantidad</label><input id="cantidadVenta" type="number" min="1" value="1"></div><div><label>Precio unitario ($)</label><input id="precioVenta" type="number" min="0"></div></div>
+<label>Medio de pago</label><select id="medio"><option>Efectivo</option><option>Nequi</option><option>Bancolombia</option><option>Otro</option></select>
+<button class="primary" id="guardarVenta">Guardar venta</button>
+</div>
+<div class="card"><h3>Productos y porciones</h3><p class="muted">Puedes seleccionar platos, porciones individuales y bebidas en el mismo listado.</p></div>
+</section>
+
+<section id="compras" class="tab">
+<div class="card"><h2>Registrar compra</h2>
+<label>Ingrediente o artículo</label><input id="articuloCompra" list="catalogo" placeholder="Escribe o selecciona un artículo"><datalist id="catalogo"></datalist>
+<div class="row"><div><label>Cantidad comprada</label><input id="cantidadCompra" type="number" min="0.01" step="any" placeholder="Ej. 12"></div><div><label>Unidad</label><select id="unidadCompra"><option>unidades</option><option>kg</option><option>g</option><option>lb</option><option>litros</option><option>paquete</option><option>otro</option></select></div></div>
+<label>Valor total pagado ($)</label><input id="valorCompra" type="number" min="0" placeholder="Ej. 50000">
+<button class="primary" id="guardarCompra">Guardar compra</button>
+</div>
+</section>
+
+<section id="gastos" class="tab">
+<div class="card"><h2>Registrar gasto</h2>
+<label>Concepto</label><input id="conceptoGasto" placeholder="Ej. arriendo, gas, servilletas">
+<div class="row"><div><label>Valor ($)</label><input id="valorGasto" type="number" min="0"></div><div><label>Fecha</label><input id="fechaGasto" type="date"></div></div>
+<button class="primary" id="guardarGasto">Guardar gasto</button>
+</div>
+<div class="card"><h3>Gastos mensuales conocidos</h3><div class="item"><span>Arriendo</span><b>$320.000</b></div><div class="item"><span>Gas</span><b>$96.000</b></div><div class="item"><span>Aceite (6 garrafas)</span><b>$126.000</b></div><p class="muted">Total de referencia: $542.000. Registra cada pago cuando lo realices para evitar duplicarlo.</p></div>
+</section>
+
+<section id="historial" class="tab">
+<div class="card"><h2>Últimos movimientos</h2><div id="movimientos"></div></div>
+</section>
+
+<section id="respaldo" class="tab">
+<div class="card"><h2>Copia de seguridad</h2><p class="muted">Descarga un archivo con tus registros. Guárdalo en un lugar seguro.</p><button class="primary" id="exportar">Descargar respaldo JSON</button><label>Restaurar respaldo JSON</label><input type="file" id="importar" accept=".json,application/json"><p class="muted">Al restaurar, los datos actuales serán reemplazados.</p></div>
+<div class="card"><h3>Importante</h3><p class="muted">Esta primera versión registra ventas, compras y gastos. El inventario y los costos exactos por receta deben configurarse y comprobarse antes de usar los resultados como utilidad real.</p></div>
+</section>
+</main>
+<script>
+const productos=[
+["Picada de suizo",17000],["Picada de chorizo",17000],["Big salchipapa",38000],["Salchipapa sencilla",13000],["Salchipapa mixta",21000],["Salchipapa criolla",23000],
+["Hamburguesa de pan",14000],["Hamburguesa de plátano",15000],["Parrillada 450 g",42000],["Parrillada 550 g",48000],
+["Porción papa criolla",3000],["Porción papa francesa",3000],["Porción suizo",5000],["Porción chorizo",5000],["Porción salchicha",5000],["Porción carne de hamburguesa",5000],
+["Coca-Cola 1.5 L",9000],["Coca-Cola 1 L",7000],["Ginger",8000],["Cuatro",8000],["Sprite",8000],["Hit 1 L",7000],["Cóndor 1 L",6000],["Coca-Cola personal",4000]
+];
+const articulos=["Suizos","Chorizos","Salchichas","Varita","Tocineta","C1 portacomidas","J1 portacomidas","P1 portacomidas","Vasos","Platos","Ripio","Cuajada","Plátanos","Papa criolla","Tenedores","Huevos de codorniz","Papa francesa","Papel aluminio","Bolsas para papa","Bolsas domicilio 2 kg","Bolsas domicilio 5 kg","Pan","Carne de hamburguesa","Cebolla","Tomate","Mostaza","Salsa rosada","Salsa roja","Salsa de maíz","Lechuga","Maíz desgranado","Jamón","Queso tajado","Aceite","Gas"];
+let db=JSON.parse(localStorage.getItem("piko_db")||'{"ventas":[],"compras":[],"gastos":[]}');
+const money=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n||0);
+const save=()=>{localStorage.setItem("piko_db",JSON.stringify(db));render()};
+function init(){
+ const sel=document.getElementById("producto");
+ productos.forEach(([n,p])=>{let o=document.createElement("option");o.value=n;o.textContent=n+" · "+money(p);o.dataset.price=p;sel.appendChild(o)});
+ sel.addEventListener("change",()=>document.getElementById("precioVenta").value=productos.find(x=>x[0]===sel.value)?.[1]||0);
+ document.getElementById("precioVenta").value=productos[0][1];
+ const dl=document.getElementById("catalogo");articulos.forEach(n=>{let o=document.createElement("option");o.value=n;dl.appendChild(o)});
+ document.getElementById("fechaGasto").value=new Date().toISOString().slice(0,10);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")});
+document.getElementById("guardarVenta").onclick=()=>{let n=document.getElementById("producto").value,q=+document.getElementById("cantidadVenta").value,p=+document.getElementById("precioVenta").value;if(!n||q<=0||p<0)return alert("Revisa producto, cantidad y precio.");db.ventas.push({tipo:"Venta",nombre:n,cantidad:q,valor:q*p,medio:document.getElementById("medio").value,fecha:new Date().toISOString()});save();alert("Venta guardada.")};
+document.getElementById("guardarCompra").onclick=()=>{let n=document.getElementById("articuloCompra").value.trim(),q=+document.getElementById("cantidadCompra").value,v=+document.getElementById("valorCompra").value;if(!n||q<=0||v<0)return alert("Completa artículo, cantidad y valor.");db.compras.push({tipo:"Compra",nombre:n,cantidad:q,unidad:document.getElementById("unidadCompra").value,valor:v,fecha:new Date().toISOString()});save();document.getElementById("articuloCompra").value="";document.getElementById("cantidadCompra").value="";document.getElementById("valorCompra").value="";alert("Compra guardada.")};
+document.getElementById("guardarGasto").onclick=()=>{let n=document.getElementById("conceptoGasto").value.trim(),v=+document.getElementById("valorGasto").value,f=document.getElementById("fechaGasto").value;if(!n||v<=0)return alert("Completa concepto y valor.");db.gastos.push({tipo:"Gasto",nombre:n,valor:v,fecha:f||new Date().toISOString().slice(0,10)});save();document.getElementById("conceptoGasto").value="";document.getElementById("valorGasto").value="";alert("Gasto guardado.")};
+function render(){
+ let ventas=db.ventas.reduce((a,x)=>a+x.valor,0),compras=db.compras.reduce((a,x)=>a+x.valor,0),gastos=db.gastos.reduce((a,x)=>a+x.valor,0);
+ document.getElementById("totalVentas").textContent=money(ventas);document.getElementById("totalCompras").textContent=money(compras);document.getElementById("totalGastos").textContent=money(gastos);document.getElementById("resultado").textContent=money(ventas-compras-gastos);
+ document.getElementById("resumenDia").innerHTML=`<div class="item"><span>Ventas</span><b>${db.ventas.length}</b></div><div class="item"><span>Compras</span><b>${db.compras.length}</b></div><div class="item"><span>Gastos</span><b>${db.gastos.length}</b></div>`;
+ let all=[...db.ventas,...db.compras,...db.gastos].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))).slice(0,60);
+ document.getElementById("movimientos").innerHTML=all.length?all.map(x=>`<div class="item"><span>${x.tipo}: ${x.nombre}<br><small class="muted">${x.fecha} ${x.cantidad? "· "+x.cantidad+" "+(x.unidad||"und"):""}</small></span><b>${money(x.valor)}</b></div>`).join(""):"<p class='muted'>Todavía no hay movimientos.</p>";
+}
+document.getElementById("exportar").onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="respaldo-pikolandia.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importar").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.ventas)||!Array.isArray(d.compras)||!Array.isArray(d.gastos))throw 0;if(confirm("¿Reemplazar los datos actuales con este respaldo?")){db=d;save();alert("Respaldo restaurado.")}}catch{alert("El archivo no es un respaldo válido.")}};
+init();render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+</script>
+</body></html>
